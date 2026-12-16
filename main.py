@@ -4,7 +4,6 @@
     python main.py --quick    # skip the 100,000 size
 """
 import argparse
-import math
 
 from algorithms import benchmark, data, knapsack, selection, sorting
 
@@ -92,4 +91,4 @@ if __name__ == "__main__":
     task1(sizes)
     task2()
     task4()
-    print("\nSee REPORT.md for the written analysis (Tasks 3 and 5).")
+    print("\nSee DOCUMENTATION.md for the written analysis (Tasks 3 and 5).")

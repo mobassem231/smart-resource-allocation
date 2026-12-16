@@ -1,5 +1,4 @@
 """Flask server - all state is kept in memory (no database)."""
-import math
 from operator import itemgetter
 from time import perf_counter
 
@@ -202,6 +201,4 @@ def solve_knapsack():
 
 
 if __name__ == "__main__":
-    STATE["products"] = data.generate_products(1000, 42)
-    STATE["seed"] = 42
     app.run(debug=False, port=5000)

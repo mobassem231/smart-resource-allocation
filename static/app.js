@@ -4,7 +4,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const NS = "http://www.w3.org/2000/svg";
 const fmt = (v, d = 0) => Number(v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
 const fmtMs = (ms) => (ms >= 1000 ? `${fmt(ms / 1000, 2)} s` : ms >= 10 ? `${fmt(ms, 1)} ms` : `${fmt(ms, 3)} ms`);
-const COLORS = { merge: "#d0f289", quick: "#e68846", builtin: "#a1c699", theory: "#8e949c", lilac: "#d0f289", mint: "#d0f289" };
+const COLORS = { merge: "#d0f289", quick: "#e68846", builtin: "#a1c699", theory: "#8e949c", mint: "#d0f289" };
 
 const state = {
   summary: null,
@@ -196,7 +196,6 @@ $("#quickRegen").addEventListener("click", (e) => busy(e.currentTarget, "Shuffli
   return generate(state.summary?.count || 1000, null);
 }));
 
-/* Pointer-lit orb removed in Legora editorial theme */
 
 /* ---------------------------------------------------------------- sorting */
 bindSeg("sortAlgo"); bindSeg("sortKey"); bindSeg("sortOrder");

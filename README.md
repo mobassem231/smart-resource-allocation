@@ -1,12 +1,3 @@
----
-title: Smart Resource Allocation
-emoji: 📊
-colorFrom: green
-colorTo: gray
-sdk: docker
-app_port: 7860
----
-
 # Allocate — Smart Resource Allocation & Optimization
 
 Algorithm Design & Analysis practical exam. Python + Flask, no database.
@@ -32,7 +23,7 @@ algorithms/
 app.py           Flask JSON API, in-memory state
 main.py          console version of all tasks
 static/          responsive front end (HTML / CSS / vanilla JS)
-REPORT.md        written analysis (Tasks 3 and 5)
+DOCUMENTATION.md complete project documentation & written analysis (Tasks 3 and 5)
 ```
 
 ## Web UI
