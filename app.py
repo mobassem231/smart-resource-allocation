@@ -44,6 +44,11 @@ def index():
     return send_from_directory(app.static_folder, "index.html")
 
 
+@app.get("/slides")
+def slides():
+    return send_from_directory(app.static_folder, "slides.html")
+
+
 # ---------------------------------------------------------------- inventory
 @app.post("/api/generate")
 def generate():
