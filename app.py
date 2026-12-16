@@ -10,7 +10,7 @@ from algorithms import benchmark, data, knapsack, selection, sorting
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 
 # The whole "database": plain Python objects living in this process.
-STATE = {"products": [], "sorted": [], "sorted_meta": None, "seed": None}
+STATE = {"products": data.generate_products(1000, 42), "sorted": [], "sorted_meta": None, "seed": 42}
 
 MAX_PRODUCTS = 200_000
 
