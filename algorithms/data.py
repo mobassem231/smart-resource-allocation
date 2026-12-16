@@ -1,11 +1,6 @@
-"""Sample generation. Every product attribute is drawn with np.random.randint.
-
-No database is used: products live in plain Python lists of dicts, in memory.
-"""
 import numpy as np
 
-# Inclusive ranges for each attribute (np.random.randint's `high` is exclusive,
-# so we pass high + 1 below).
+
 RANGES = {
     "price": (10, 1000),
     "weight": (1, 50),
@@ -15,7 +10,7 @@ RANGES = {
 
 
 def generate_products(n, seed=None):
-    """Return a list of `n` products, each a dict with id/price/weight/priority/profit."""
+
     if seed is not None:
         np.random.seed(int(seed))
 
@@ -36,7 +31,7 @@ def generate_products(n, seed=None):
 
 
 def summarize(products, bins=20):
-    """Basic stats and histograms used by the inventory dashboard."""
+
     if not products:
         return {"count": 0}
     out = {"count": len(products)}

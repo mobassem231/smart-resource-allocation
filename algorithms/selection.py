@@ -1,25 +1,14 @@
-"""Task 2 - Selection: find the k-th smallest element without sorting everything.
-
-* randomized_select      - Randomized Quickselect, expected Θ(n)  (main algorithm)
-* median_of_medians      - deterministic BFPRT select, worst-case Θ(n) (for comparison)
-
-k is 1-based everywhere: k = 1 is the minimum.
-"""
 import random
 
 from .sorting import partition3
 
 
 def randomized_select(items, k, key, trace=None):
-    """Return the product holding the k-th smallest `key`.
 
-    If `trace` is a list, the size of the active sub-array is appended at
-    every round, which shows the n, ~n/2, ~n/4 ... shrinking pattern.
-    """
     n = len(items)
     if not 1 <= k <= n:
         raise ValueError(f"k must be between 1 and {n}")
-    a = list(items)                 # work on a copy, Θ(n) extra space
+    a = list(items)
     lo, hi, target = 0, n - 1, k - 1
     while True:
         if trace is not None:
@@ -28,11 +17,11 @@ def randomized_select(items, k, key, trace=None):
             return a[lo]
         pivot = a[random.randint(lo, hi)][key]
         lt, gt = partition3(a, lo, hi, key, pivot)
-        if target < lt:             # answer is among the smaller elements
+        if target < lt:
             hi = lt - 1
-        elif target > gt:           # answer is among the larger elements
+        elif target > gt:
             lo = gt + 1
-        else:                       # answer equals the pivot -> done
+        else:
             return a[target]
 
 
@@ -80,12 +69,12 @@ def kth_cheapest(items, k, trace=None):
 
 
 def kth_most_profitable(items, k, trace=None):
-    # k-th largest == (n - k + 1)-th smallest
+
     return randomized_select(items, len(items) - k + 1, "profit", trace)
 
 
 def median_price(items, trace=None):
-    """Median price. For even n the two middle values are averaged."""
+
     n = len(items)
     upper = randomized_select(items, n // 2 + 1, "price", trace)
     if n % 2:

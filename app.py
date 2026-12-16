@@ -1,4 +1,3 @@
-"""Flask server - all state is kept in memory (no database)."""
 from operator import itemgetter
 from time import perf_counter
 
@@ -8,7 +7,7 @@ from algorithms import benchmark, data, knapsack, selection, sorting
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 
-# The whole "database": plain Python objects living in this process.
+
 STATE = {"products": data.generate_products(1000, 42), "sorted": [], "sorted_meta": None, "seed": 42}
 
 MAX_PRODUCTS = 200_000
@@ -44,7 +43,6 @@ def index():
     return send_from_directory(app.static_folder, "index.html")
 
 
-# ---------------------------------------------------------------- inventory
 @app.post("/api/generate")
 def generate():
     body = request.get_json(silent=True) or {}
@@ -69,7 +67,6 @@ def products():
     return jsonify(page(rows))
 
 
-# ---------------------------------------------------------------- task 1
 @app.post("/api/sort")
 def sort_products():
     body = request.get_json(silent=True) or {}
@@ -115,7 +112,6 @@ def run_benchmark():
     return jsonify(rows=rows, sizes=sizes, total_s=round(perf_counter() - t0, 2))
 
 
-# ---------------------------------------------------------------- task 2
 def _timed(fn, *args):
     t0 = perf_counter()
     out = fn(*args)
@@ -132,7 +128,7 @@ def select():
     k_cheap = clamp_int(body.get("k_cheap"), 1, 1, n)
     k_profit = clamp_int(body.get("k_profit"), 1, 1, n)
 
-    # Full sorts, used as the baseline and to verify correctness.
+
     by_price, sort_price_ms = _timed(sorting.merge_sort, items, "price")
     by_profit, sort_profit_ms = _timed(sorting.merge_sort, items, "profit")
 
@@ -163,7 +159,6 @@ def select():
     return jsonify(n=n, **out)
 
 
-# ---------------------------------------------------------------- task 4
 MAX_COLS = 400
 
 
@@ -183,7 +178,7 @@ def solve_knapsack():
     res, ms = _timed(knapsack.knapsack, items, W)
     greedy = knapsack.greedy_by_ratio(items, W)
 
-    # Send the full DP table when it is small; otherwise sample the columns.
+
     table = res.pop("table")
     if W + 1 <= MAX_COLS:
         cols = list(range(W + 1))

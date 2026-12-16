@@ -13,13 +13,11 @@
 <canvas class="bg-canvas" id="bgCanvas" aria-hidden="true"></canvas>
 <div class="shell">
 
-  <!-- Top forest-green announcement / status strip (Legora signature) -->
   <div class="announce">
     <span>In memory · no database · <strong id="railCount">—</strong> · <span id="seedPill">seed —</span></span>
     <button class="announce-link" id="quickRegen" type="button">Shuffle data <span aria-hidden="true">→</span></button>
   </div>
 
-  <!-- 3-zone editorial navbar -->
   <header class="navbar">
     <nav class="nav-links" aria-label="Sections">
       <button class="nav-link is-active" data-view="inventory">Inventory</button>
@@ -46,9 +44,8 @@
 
   <main class="stage">
 
-    <!-- ============================ INVENTORY ============================ -->
     <section class="view is-active" id="view-inventory">
-      <!-- Translucent editorial hero strip over the full-page kinetic canvas -->
+
       <div class="hero-band">
         <div class="hero-inner">
           <div class="hero-copy">
@@ -112,7 +109,6 @@
       </div>
     </section>
 
-    <!-- ============================ SORTING ============================ -->
     <section class="view" id="view-sorting">
       <div class="section-head">
         <h2>Sorting algorithms</h2>
@@ -193,7 +189,6 @@
       </div>
     </section>
 
-    <!-- ============================ SELECTION ============================ -->
     <section class="view" id="view-selection">
       <div class="section-head">
         <h2>Selection algorithms</h2>
@@ -248,7 +243,6 @@
       </div>
     </section>
 
-    <!-- ============================ KNAPSACK ============================ -->
     <section class="view" id="view-knapsack">
       <div class="section-head">
         <h2>0/1 Knapsack optimization</h2>
@@ -257,7 +251,7 @@
 
       <div class="workspace">
         <div class="canvas">
-          <!-- Dark Security-style 4-cell Bento summary bar (Legora obsidian contrast) -->
+
           <div class="bento-dark">
             <div class="bento-cell"><h3>Max profit</h3><p class="big" id="ksProfit">—</p><p class="muted" id="ksGreedy"></p></div>
             <div class="bento-cell"><h3>Weight used</h3><p class="big" id="ksWeight">—</p><div class="meter"><span id="ksMeter"></span></div></div>
@@ -304,7 +298,6 @@
       </div>
     </section>
 
-    <!-- ============================ REPORT ============================ -->
     <section class="view" id="view-report">
       <div class="section-head">
         <h2>Technical report</h2>
@@ -368,7 +361,6 @@
     <span>Algorithm Design &amp; Analysis · Pure Python + NumPy · In-memory execution</span>
   </footer>
 
-  <!-- Mobile bottom tab bar -->
   <nav class="tabbar" aria-label="Sections">
     <button class="is-active" data-view="inventory">Inventory</button>
     <button data-view="sorting">Sort</button>

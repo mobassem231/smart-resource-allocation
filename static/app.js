@@ -1,4 +1,3 @@
-/* Allocate front-end: vanilla JS, talks to the Flask API. */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const NS = "http://www.w3.org/2000/svg";
@@ -19,7 +18,6 @@ const state = {
   ks: null,
 };
 
-/* ---------------------------------------------------------------- utils */
 async function api(path, body) {
   const opts = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
   const res = await fetch(path, opts);
@@ -73,7 +71,6 @@ function prepSvg(svg) {
 
 const prio = (p) => `<span class="prio" title="Priority ${p}">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= p ? "on" : ""}"></i>`).join("")}</span>`;
 
-/* ---------------------------------------------------------------- navigation */
 let setMotionScene = () => {};
 const TITLES = { inventory: "Inventory", sorting: "Sorting", selection: "Selection", knapsack: "0/1 Knapsack", report: "Report" };
 function showView(name) {
@@ -88,7 +85,6 @@ function showView(name) {
 }
 $$("[data-view]").forEach((b) => b.addEventListener("click", (e) => { if (b.tagName === "A") e.preventDefault(); showView(b.dataset.view); }));
 
-/* ---------------------------------------------------------------- inventory */
 function renderSummary(s, seed) {
   state.summary = s;
   $("#railCount").textContent = `${fmt(s.count)} products`;
@@ -196,8 +192,6 @@ $("#quickRegen").addEventListener("click", (e) => busy(e.currentTarget, "Shuffli
   return generate(state.summary?.count || 1000, null);
 }));
 
-
-/* ---------------------------------------------------------------- sorting */
 bindSeg("sortAlgo"); bindSeg("sortKey"); bindSeg("sortOrder");
 
 $("#sortBtn").addEventListener("click", (e) => busy(e.currentTarget, "Sorting…", async () => {
@@ -252,7 +246,7 @@ function drawBench() {
     t.textContent = "Run the benchmark to plot execution times.";
     return;
   }
-  // Theoretical c·n·log n curve fitted to Merge Sort at the largest n.
+
   const last = data[data.length - 1];
   const c = last.merge.ms / (last.n * Math.log2(last.n));
   lineChart(svg, {
@@ -319,7 +313,6 @@ function lineChart(svg, { series, logX, logY, xFmt, yFmt }) {
   });
 }
 
-/* ---------------------------------------------------------------- selection */
 bindSeg("traceKind", (k) => { state.traceKind = k; drawTrace(); });
 
 $("#selBtn").addEventListener("click", (e) => busy(e.currentTarget, "Selecting…", async () => {
@@ -398,7 +391,6 @@ function drawSelBars() {
   });
 }
 
-/* ---------------------------------------------------------------- knapsack */
 bindSeg("ksSource");
 const syncOut = () => { $("#ksNOut").textContent = $("#ksN").value; $("#ksWOut").textContent = $("#ksW").value; };
 $("#ksN").addEventListener("input", syncOut);
@@ -443,7 +435,7 @@ function renderDpNumeric() {
 }
 
 function heatColor(t) {
-  // Legora obsidian -> deep forest -> forest -> sage -> lime
+
   const stops = [[18, 22, 28], [0, 61, 38], [0, 108, 68], [161, 198, 153], [208, 242, 137]];
   const x = Math.min(Math.max(t, 0), 1) * (stops.length - 1);
   const i = Math.min(Math.floor(x), stops.length - 2), f = x - i;
@@ -473,13 +465,13 @@ function drawHeat() {
       ctx.fillRect(j * cw, i * cellH, Math.ceil(cw), Math.ceil(cellH));
     }
   }
-  // grid lines when cells are big enough
+
   if (cw > 10 && cellH > 10) {
     ctx.strokeStyle = "rgba(16,17,22,.55)"; ctx.lineWidth = 1;
     for (let j = 0; j <= cols; j++) { ctx.beginPath(); ctx.moveTo(j * cw, 0); ctx.lineTo(j * cw, cssH); ctx.stroke(); }
     for (let i = 0; i <= rows; i++) { ctx.beginPath(); ctx.moveTo(0, i * cellH); ctx.lineTo(cssW, i * cellH); ctx.stroke(); }
   }
-  // reconstruction path
+
   const colOf = (w) => { let best = 0; d.cols.forEach((c, j) => { if (Math.abs(c - w) < Math.abs(d.cols[best] - w)) best = j; }); return best; };
   ctx.strokeStyle = COLORS.mint; ctx.lineWidth = 2; ctx.lineJoin = "round";
   ctx.shadowColor = COLORS.mint; ctx.shadowBlur = 8;
@@ -491,7 +483,7 @@ function drawHeat() {
   ctx.stroke();
   ctx.shadowBlur = 0;
   ctx.fillStyle = "#fff";
-  // A dot marks each cell where product i was taken (capacity drops on the next step).
+
   d.path.forEach(([i, w], k) => {
     const next = d.path[k + 1];
     if (next && next[1] !== w) {
@@ -519,7 +511,6 @@ function drawHeat() {
   canvas.onmouseleave = () => ($("#heatTip").hidden = true);
 }
 
-/* ---------------------------------------------------------------- report */
 function renderReportTables() {
   const all = ["price", "profit"].flatMap((k) => benchRows(k).map((r) => ({ ...r, key: k })));
   if (!all.length) return;
@@ -533,7 +524,6 @@ function renderReportTables() {
   }
 }
 
-/* ---------------------------------------------------------------- full-page kinetic scenes */
 function initMotion() {
   const canvas = $("#bgCanvas");
   const toggle = $("#motionToggle");
@@ -558,14 +548,12 @@ function initMotion() {
     if (paused) drawFrame(0);
   };
 
-  // Pointer parallax (-0.5..0.5)
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
   window.addEventListener("pointermove", (e) => {
     ptr.tx = e.clientX / window.innerWidth - 0.5;
     ptr.ty = e.clientY / window.innerHeight - 0.5;
   }, { passive: true });
 
-  // Scene 1 (Inventory): independent 2D constellation
   const nodes = Array.from({ length: 54 }, (_, i) => ({
     x: ((i + 0.5) * 0.6180339887) % 1,
     y: ((i + 0.5) * 0.7548776662) % 1,
@@ -575,13 +563,11 @@ function initMotion() {
     hue: i % 5 === 0 ? "amber" : i % 3 === 0 ? "lime" : "sage",
   }));
 
-  // Scene 2 (Sorting): full-viewport live sorting bars
   const barCount = 72;
   const bars = Array.from({ length: barCount }, (_, i) => ({
     h: 0.2 + 0.65 * ((Math.sin(i * 2.1) + 1) / 2),
   }));
 
-  // Scene 3 (Selection): drifting candidate particles
   const selPts = Array.from({ length: 64 }, (_, i) => ({
     x: ((i + 0.3) * 0.6180339887) % 1,
     y: ((i + 0.7) * 0.7548776662) % 1,
@@ -608,7 +594,7 @@ function initMotion() {
   }
 
   const SCENES = {
-    // 1. INVENTORY: architectural glass mullions, dot-matrix shimmer, 2D node constellation
+
     inventory(time, dt, alpha) {
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -616,7 +602,6 @@ function initMotion() {
       wash(w * (0.74 + Math.sin(time * 0.22) * 0.12) + px, h * (0.28 + Math.cos(time * 0.18) * 0.12) + py, Math.max(w, h) * 0.62, "rgba(0, 118, 72, 0.36)", "rgba(0, 61, 38, 0.14)");
       wash(w * (0.22 + Math.cos(time * 0.17) * 0.12) - px * 0.6, h * (0.75 + Math.sin(time * 0.2) * 0.12) - py * 0.5, Math.max(w, h) * 0.52, "rgba(230, 136, 70, 0.2)", "rgba(160, 82, 36, 0.06)");
 
-      // Perforated glass dot-matrix
       const step = w < 640 ? 34 : 28;
       const offX = ((time * 6) % step) + px * 0.15;
       for (let x = -step; x < w + step; x += step) {
@@ -629,7 +614,6 @@ function initMotion() {
         }
       }
 
-      // Vertical mullions
       ctx.strokeStyle = "rgba(255,255,255,0.045)";
       ctx.lineWidth = 1;
       const cols = w < 640 ? 4 : 8;
@@ -638,7 +622,6 @@ function initMotion() {
         ctx.beginPath(); ctx.moveTo(mx, 0); ctx.lineTo(mx, h); ctx.stroke();
       }
 
-      // Connected 2D constellation
       const pts = nodes.map((n) => {
         n.x = (n.x + n.vx * dt + 1) % 1;
         n.y = (n.y + n.vy * dt + 1) % 1;
@@ -662,7 +645,6 @@ function initMotion() {
       ctx.restore();
     },
 
-    // 2. SORTING: full-viewport divide-and-conquer sorting cascade + sweeping pivot beams
     sorting(time, dt, alpha) {
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -670,14 +652,12 @@ function initMotion() {
       wash(w * (0.25 + Math.sin(time * 0.25) * 0.15), h * 0.35, Math.max(w, h) * 0.58, "rgba(230, 136, 70, 0.24)", "rgba(140, 70, 26, 0.08)");
       wash(w * (0.78 + Math.cos(time * 0.2) * 0.12), h * 0.72, Math.max(w, h) * 0.6, "rgba(0, 118, 72, 0.34)", "rgba(0, 56, 35, 0.12)");
 
-      // Divide-and-conquer split level horizontal beams
       for (let lvl = 1; lvl <= 4; lvl++) {
         const y = (h / 5) * lvl + Math.sin(time * 0.6 + lvl) * 14;
         ctx.strokeStyle = "rgba(208, 242, 137, 0.08)";
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
       }
 
-      // Full-screen sorting bars cycling between wave & sorted ascending
       const sortedBlend = (Math.sin(time * 0.42) + 1) / 2;
       const bwBar = w / barCount;
       const sweep = (time * 18) % barCount;
@@ -703,7 +683,6 @@ function initMotion() {
         ctx.fillRect(i * bwBar + 1 + px * 0.1, h - barH, Math.max(bwBar - 3, 1), barH);
       }
 
-      // Sweeping pivot laser
       const sx = (sweep / barCount) * w;
       const sg = ctx.createLinearGradient(sx - 40, 0, sx + 40, 0);
       sg.addColorStop(0, "rgba(208,242,137,0)");
@@ -714,7 +693,6 @@ function initMotion() {
       ctx.restore();
     },
 
-    // 3. SELECTION: pulsing Quickselect target rings + narrowing partition brackets
     selection(time, dt, alpha) {
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -723,7 +701,6 @@ function initMotion() {
       wash(cx, cy, Math.max(w, h) * 0.55, "rgba(0, 128, 80, 0.34)", "rgba(0, 56, 35, 0.12)");
       wash(w - cx * 0.6, h * 0.8, Math.max(w, h) * 0.45, "rgba(208, 242, 137, 0.12)", "rgba(0, 56, 35, 0)");
 
-      // Narrowing partition brackets [lo .. hi] pulsing inward
       const narrow = (Math.sin(time * 0.65) + 1) / 2;
       const span = w * (0.46 - narrow * 0.36);
       const loX = cx - span, hiX = cx + span;
@@ -735,7 +712,6 @@ function initMotion() {
         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
       });
 
-      // Concentric radar / rank rings
       for (let i = 0; i < 6; i++) {
         const prog = ((time * 0.28 + i / 6) % 1);
         const r = prog * Math.max(w, h) * 0.46;
@@ -744,11 +720,9 @@ function initMotion() {
         ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
       }
 
-      // Crosshair axes
       ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
       ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
 
-      // Candidate particles glowing brighter inside the active partition
       selPts.forEach((p, i) => {
         const pxPos = ((p.x + Math.sin(time * 0.3 * p.speed + i) * 0.05 + 1) % 1) * w;
         const pyPos = ((p.y + Math.cos(time * 0.25 * p.speed + i) * 0.05 + 1) % 1) * h;
@@ -759,7 +733,6 @@ function initMotion() {
       ctx.restore();
     },
 
-    // 4. KNAPSACK: full-page DP lattice with diagonal wave propagation & optimal backtracking path
     knapsack(time, dt, alpha) {
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -769,7 +742,6 @@ function initMotion() {
       wash(w * 0.78, h * 0.78, Math.max(w, h) * 0.65, "rgba(0, 120, 74, 0.35)", "rgba(0, 56, 35, 0.12)");
       wash(w * 0.18, h * 0.22, Math.max(w, h) * 0.45, "rgba(208, 242, 137, 0.12)", "rgba(0, 56, 35, 0)");
 
-      // Animated DP cells rippling diagonally
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const diag = (r + c) * 0.32 - time * 1.9;
@@ -782,7 +754,6 @@ function initMotion() {
         }
       }
 
-      // Crisp lattice grid lines
       ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -790,7 +761,6 @@ function initMotion() {
       for (let r = 0; r <= rows; r++) { ctx.moveTo(0, r * cell); ctx.lineTo(w, r * cell); }
       ctx.stroke();
 
-      // Glowing optimal backtracking staircase path across the lattice
       const steps = Math.min(cols, rows) + 2;
       const pathProgress = (time * 0.35) % 1.3;
       ctx.strokeStyle = "rgba(208, 242, 137, 0.55)";
@@ -811,7 +781,6 @@ function initMotion() {
       ctx.restore();
     },
 
-    // 5. REPORT: calm floating asymptotic curves O(n), O(n log n), O(n^2)
     report(time, dt, alpha) {
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -885,7 +854,6 @@ function initMotion() {
   if (!paused) rafId = requestAnimationFrame(tick);
 }
 
-/* ---------------------------------------------------------------- boot */
 function redrawAll() {
   if (state.summary) { drawHist($("#histPrice"), state.summary.price, COLORS.merge); drawHist($("#histProfit"), state.summary.profit, COLORS.quick); }
   drawBench(); drawTrace(); drawSelBars(); drawHeat();

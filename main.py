@@ -1,8 +1,3 @@
-"""Command-line run of every exam task (no web server needed).
-
-    python main.py            # full run, including the 100,000-product benchmark
-    python main.py --quick    # skip the 100,000 size
-"""
 import argparse
 
 from algorithms import benchmark, data, knapsack, selection, sorting

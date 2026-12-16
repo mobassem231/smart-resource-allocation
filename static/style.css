@@ -1,7 +1,3 @@
-/* Legora Dark Editorial Design System + Full-Page Translucent Glass:
-   deep obsidian (#0a0c10), frosted architectural surfaces, forest green
-   (#005032 / #006842), luminous lime (#d0f289), sage (#a1c699), warm amber
-   (#e68846), 1px hairline grids, sharp 2px containers paired with 48px pills. */
 :root {
   --bg: #0a0c10;
   --surface: rgba(15, 18, 25, 0.74);
@@ -52,7 +48,6 @@ code {
 h1, h2, h3 { margin: 0; font-weight: 400; letter-spacing: -0.02em; color: var(--text); }
 :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
 
-/* ------------------------------------------------------------ full-page live canvas */
 .bg-canvas {
   position: fixed;
   inset: 0;
@@ -63,7 +58,6 @@ h1, h2, h3 { margin: 0; font-weight: 400; letter-spacing: -0.02em; color: var(--
 }
 .shell { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
 
-/* ------------------------------------------------------------ topbars */
 .announce {
   background: rgba(0, 56, 35, 0.88);
   backdrop-filter: blur(10px);
@@ -162,7 +156,6 @@ h1, h2, h3 { margin: 0; font-weight: 400; letter-spacing: -0.02em; color: var(--
 .motion-pill.is-paused .live-dot { background: var(--muted); box-shadow: none; animation: none; }
 @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.8); } }
 
-/* Legora signature forest-green pill CTA with white circular arrow badge */
 .pill-cta {
   display: inline-flex;
   align-items: center;
@@ -190,13 +183,11 @@ h1, h2, h3 { margin: 0; font-weight: 400; letter-spacing: -0.02em; color: var(--
   line-height: 1;
 }
 
-/* ------------------------------------------------------------ main & views */
 .stage { flex: 1; min-width: 0; }
 .view { display: none; }
 .view.is-active { display: block; animation: viewIn .24s ease; }
 @keyframes viewIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-/* Translucent Hero Band so the full-page animated canvas breathes right through */
 .hero-band {
   position: relative;
   border-bottom: 1px solid var(--line);
@@ -277,7 +268,6 @@ h1, h2, h3 { margin: 0; font-weight: 400; letter-spacing: -0.02em; color: var(--
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 
-/* ------------------------------------------------------------ frosted dark architectural cards */
 .card {
   background: var(--surface);
   backdrop-filter: blur(14px);
@@ -374,7 +364,6 @@ input[type=range]::-moz-range-thumb {
 .ranges li:last-child { border-bottom: 0; padding-bottom: 0; }
 .ranges li span:first-child { color: var(--muted); }
 
-/* Pill buttons, chips, segmented controls */
 .btn {
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.08);
@@ -451,7 +440,6 @@ input[type=range]::-moz-range-thumb {
 .seg button.is-on { background: var(--forest); color: #fff; }
 .seg.small button { padding: 4px 10px; }
 
-/* ------------------------------------------------------------ Bento (Knapsack) */
 .bento-dark {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -477,7 +465,6 @@ input[type=range]::-moz-range-thumb {
 .meter { height: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-top: 10px; }
 .meter span { display: block; height: 100%; width: 0; background: var(--lime); transition: width .45s ease; }
 
-/* ------------------------------------------------------------ metrics & data viz */
 .hist, .chart { width: 100%; display: block; }
 .hist { height: 155px; }
 .chart { height: 300px; }
@@ -504,7 +491,6 @@ input[type=range]::-moz-range-thumb {
 .ok { color: var(--lime); font-weight: 500; }
 .bad { color: var(--rose); font-weight: 500; }
 
-/* selection cards */
 .sel .sel-body { margin-top: 10px; }
 .sel .value { font-size: 2rem; font-weight: 400; letter-spacing: -0.02em; }
 .sel .prod { color: var(--muted); font-size: 0.8rem; margin: 4px 0 14px; }
@@ -515,7 +501,6 @@ input[type=range]::-moz-range-thumb {
 .empty { color: var(--muted); text-align: center; padding: 18px; font-size: 0.88rem; }
 .sel .empty { text-align: left; padding: 0; }
 
-/* tables */
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-sharp); background: rgba(8, 10, 14, 0.45); }
 .table { width: 100%; border-collapse: collapse; font-size: 0.86rem; white-space: nowrap; }
 .table th {
@@ -582,7 +567,6 @@ input[type=range]::-moz-range-thumb {
 .discussion { margin-top: 14px; color: var(--muted); font-size: 0.88rem; max-width: 75ch; }
 .discussion strong { color: var(--text); font-weight: 500; }
 
-/* prose & report */
 .report-wrap { max-width: var(--max-w); margin: 0 auto; padding: 28px 28px 56px; }
 .report { max-width: 920px; }
 .prose p, .prose li { color: rgba(243, 243, 239, 0.82); max-width: 72ch; }
@@ -606,7 +590,6 @@ input[type=range]::-moz-range-thumb {
 }
 .report .table-wrap { margin: 12px 0; }
 
-/* footer */
 .footer {
   border-top: 1px solid var(--line);
   padding: 20px 28px;
@@ -621,7 +604,6 @@ input[type=range]::-moz-range-thumb {
   backdrop-filter: blur(12px);
 }
 
-/* toast */
 .toast {
   position: fixed;
   left: 50%;
@@ -646,7 +628,6 @@ input[type=range]::-moz-range-thumb {
 
 .tabbar { display: none; }
 
-/* ------------------------------------------------------------ responsive */
 @media (max-width: 1120px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .inspector { position: static; order: -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }

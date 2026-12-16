@@ -1,4 +1,3 @@
-"""Experimental comparison of the sorting algorithms (Task 1 / Task 3.5)."""
 import math
 from operator import itemgetter
 from time import perf_counter
@@ -14,7 +13,7 @@ def _repeats(n):
 
 
 def time_call(fn, *args, repeats=1):
-    """Best-of-`repeats` wall time in seconds, plus the last result."""
+
     best, out = math.inf, None
     for _ in range(repeats):
         t0 = perf_counter()
@@ -43,7 +42,7 @@ def run_benchmark(sizes=DEFAULT_SIZES, keys=("price", "profit"), seed=2026):
                     "correct": [p[key] for p in out] == reference,
                     "repeats": reps,
                 })
-            # Python's built-in Timsort (C implementation) as a reference line only
+
             secs, _ = time_call(lambda: sorted(products, key=itemgetter(key)), repeats=reps)
             rows.append({
                 "n": n, "key": key, "algorithm": "builtin", "label": "Python sorted() (reference)",

@@ -1,38 +1,30 @@
-"""Task 1 - Merge Sort and Randomized QuickSort, implemented from scratch.
-
-Both functions take a list of product dicts and the attribute to sort by,
-and return a NEW list sorted in ascending order (the input is not modified).
-"""
 import random
 
 
-# --------------------------------------------------------------------------- #
-# Merge Sort  -  T(n) = 2T(n/2) + Θ(n)  =>  Θ(n log n) in every case, stable
-# --------------------------------------------------------------------------- #
 def merge_sort(items, key):
     a = list(items)
     n = len(a)
     if n < 2:
         return a
-    buf = [None] * n          # one auxiliary buffer reused by every merge -> Θ(n) extra space
+    buf = [None] * n
     _merge_sort(a, buf, 0, n, key)
     return a
 
 
 def _merge_sort(a, buf, lo, hi, key):
-    """Sort a[lo:hi]."""
-    if hi - lo < 2:                      # base case: 0 or 1 element is already sorted
+
+    if hi - lo < 2:
         return
-    mid = (lo + hi) // 2                 # DIVIDE into two halves of size ~n/2
-    _merge_sort(a, buf, lo, mid, key)    # CONQUER left half
-    _merge_sort(a, buf, mid, hi, key)    # CONQUER right half
-    _merge(a, buf, lo, mid, hi, key)     # COMBINE in linear time
+    mid = (lo + hi) // 2
+    _merge_sort(a, buf, lo, mid, key)
+    _merge_sort(a, buf, mid, hi, key)
+    _merge(a, buf, lo, mid, hi, key)
 
 
 def _merge(a, buf, lo, mid, hi, key):
     i, j, k = lo, mid, lo
     while i < mid and j < hi:
-        if a[i][key] <= a[j][key]:       # `<=` keeps equal keys in original order (stable)
+        if a[i][key] <= a[j][key]:
             buf[k] = a[i]
             i += 1
         else:
@@ -50,9 +42,6 @@ def _merge(a, buf, lo, mid, hi, key):
     a[lo:hi] = buf[lo:hi]
 
 
-# --------------------------------------------------------------------------- #
-# Randomized QuickSort  -  expected Θ(n log n), worst case Θ(n²) (very unlikely)
-# --------------------------------------------------------------------------- #
 def randomized_quicksort(items, key):
     a = list(items)
     _quicksort(a, 0, len(a) - 1, key)
@@ -60,12 +49,7 @@ def randomized_quicksort(items, key):
 
 
 def partition3(a, lo, hi, key, pivot):
-    """Dijkstra 3-way partition of a[lo..hi] around `pivot`.
 
-    Afterwards:  a[lo..lt-1] < pivot,  a[lt..gt] == pivot,  a[gt+1..hi] > pivot.
-    The 3-way split matters here because np.random.randint produces many
-    duplicate prices/profits; a 2-way partition would degrade on them.
-    """
     lt, i, gt = lo, lo, hi
     while i <= gt:
         v = a[i][key]
@@ -82,10 +66,10 @@ def partition3(a, lo, hi, key, pivot):
 
 
 def _quicksort(a, lo, hi, key):
-    # Recurse on the smaller side and loop on the larger one, so the
-    # recursion depth is O(log n) even in unlucky runs.
+
+
     while lo < hi:
-        pivot = a[random.randint(lo, hi)][key]      # uniformly random pivot
+        pivot = a[random.randint(lo, hi)][key]
         lt, gt = partition3(a, lo, hi, key, pivot)
         if lt - lo < hi - gt:
             _quicksort(a, lo, lt - 1, key)

@@ -1,16 +1,3 @@
-"""Task 4 - 0/1 Knapsack with Dynamic Programming.
-
-Problem:   maximise  Σ p_i x_i   subject to  Σ w_i x_i <= W,  x_i ∈ {0, 1}
-State:     DP[i][w] = best profit using only the first i products with capacity w
-Recurrence:
-    DP[0][w] = 0
-    DP[i][w] = DP[i-1][w]                                  if w_i > w
-             = max(DP[i-1][w], p_i + DP[i-1][w - w_i])     otherwise
-Answer:    DP[n][W]
-Time Θ(n·W), space Θ(n·W) (the full table is kept so we can reconstruct).
-"""
-
-
 def knapsack(products, capacity):
     n = len(products)
     W = int(capacity)
@@ -22,13 +9,12 @@ def knapsack(products, capacity):
         prev, cur = dp[i - 1], dp[i]
         for w in range(W + 1):
             if wi > w:
-                cur[w] = prev[w]                      # item i does not fit
+                cur[w] = prev[w]
             else:
                 skip, take = prev[w], pi + prev[w - wi]
                 cur[w] = take if take > skip else skip
 
-    # Reconstruction: walk back from DP[n][W]. If the value changed between
-    # rows i-1 and i, product i must have been taken.
+
     chosen, path = [], []
     w = W
     for i in range(n, 0, -1):
@@ -54,10 +40,7 @@ def knapsack(products, capacity):
 
 
 def greedy_by_ratio(products, capacity):
-    """Greedy heuristic (best profit/weight first) - NOT optimal for 0/1 knapsack.
 
-    Used only to show why DP is needed.
-    """
     order = sorted(products, key=lambda p: p["profit"] / p["weight"], reverse=True)
     left, chosen = capacity, []
     for p in order:
