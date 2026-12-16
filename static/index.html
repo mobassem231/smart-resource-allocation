@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ALLOCATE · Smart Resource Allocation &amp; Optimization</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<canvas class="bg-canvas" id="bgCanvas" aria-hidden="true"></canvas>
+<div class="shell">
+
+  <!-- Top forest-green announcement / status strip (Legora signature) -->
+  <div class="announce">
+    <span>In memory · no database · <strong id="railCount">—</strong> · <span id="seedPill">seed —</span></span>
+    <button class="announce-link" id="quickRegen" type="button">Shuffle data <span aria-hidden="true">→</span></button>
+  </div>
+
+  <!-- 3-zone editorial navbar -->
+  <header class="navbar">
+    <nav class="nav-links" aria-label="Sections">
+      <button class="nav-link is-active" data-view="inventory">Inventory</button>
+      <button class="nav-link" data-view="sorting">Sorting</button>
+      <button class="nav-link" data-view="selection">Selection</button>
+      <button class="nav-link" data-view="knapsack">Knapsack</button>
+      <button class="nav-link" data-view="report">Report</button>
+    </nav>
+
+    <a class="wordmark" href="#inventory" data-view="inventory">ALLOCATE</a>
+
+    <div class="nav-right">
+      <button class="motion-pill" id="motionToggle" type="button" aria-pressed="false" title="Pause or resume background graphics">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="motionLabel">Live · Pause</span>
+      </button>
+      <span class="view-indicator" id="viewTitle">Inventory</span>
+      <button class="pill-cta" data-view="knapsack" type="button">
+        <span>Optimize</span>
+        <span class="cta-dot" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <!-- ============================ INVENTORY ============================ -->
+    <section class="view is-active" id="view-inventory">
+      <!-- Translucent editorial hero strip over the full-page kinetic canvas -->
+      <div class="hero-band">
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <h1>Resource allocation, without limits.</h1>
+            <p>Product samples are drawn with <code>np.random.randint</code> and kept in memory. Inspect the distribution, then benchmark sorting, linear-time selection, and 0/1 knapsack on the same dataset.</p>
+          </div>
+          <dl class="hero-bento" id="stats">
+            <div><dt>Products</dt><dd id="stCount">—</dd></div>
+            <div><dt>Avg price</dt><dd id="stPrice">—</dd></div>
+            <div><dt>Avg profit</dt><dd id="stProfit">—</dd></div>
+            <div><dt>Total weight</dt><dd id="stWeight">—</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div class="canvas">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><h3>Price distribution</h3><span class="muted" id="priceRange"></span></div>
+              <svg class="hist" id="histPrice" role="img" aria-label="Price histogram"></svg>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Profit distribution</h3><span class="muted" id="profitRange"></span></div>
+              <svg class="hist" id="histProfit" role="img" aria-label="Profit histogram"></svg>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Products</h3><span class="muted">Original generated order</span></div>
+            <div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Price</th><th>Weight</th><th>Priority</th><th>Expected profit</th></tr></thead><tbody id="invBody"></tbody></table></div>
+            <div class="pager" data-pager="original"></div>
+          </div>
+        </div>
+
+        <aside class="inspector">
+          <div class="panel stone">
+            <h3>Generate samples</h3>
+            <label class="field-label">Number of products</label>
+            <div class="chips" id="sizeChips">
+              <button class="chip" data-n="100">100</button>
+              <button class="chip is-on" data-n="1000">1,000</button>
+              <button class="chip" data-n="10000">10,000</button>
+              <button class="chip" data-n="100000">100,000</button>
+            </div>
+            <label class="field"><span>Custom size</span><input type="number" id="genN" min="1" max="200000" value="1000"></label>
+            <label class="field"><span>Seed <em>(blank = random)</em></span><input type="number" id="genSeed" value="42" min="0"></label>
+            <button class="btn primary block" id="genBtn">Generate products</button>
+            <p class="hint" id="genInfo"></p>
+          </div>
+          <div class="panel">
+            <h3>Attribute ranges</h3>
+            <ul class="ranges">
+              <li><span>Price</span><span>10 – 1000</span></li>
+              <li><span>Weight</span><span>1 – 50</span></li>
+              <li><span>Priority</span><span>1 – 5</span></li>
+              <li><span>Expected profit</span><span>5 – 500</span></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================ SORTING ============================ -->
+    <section class="view" id="view-sorting">
+      <div class="section-head">
+        <h2>Sorting algorithms</h2>
+        <p>Compare Merge Sort and 3-way Randomized QuickSort on price or expected profit, and measure empirical scaling against n log n.</p>
+      </div>
+
+      <div class="workspace">
+        <div class="canvas">
+          <div class="grid-2" id="sortResults">
+            <div class="card metric merge">
+              <span class="swatch"></span>
+              <h3>Merge Sort</h3>
+              <p class="big" id="msTime">—</p>
+              <p class="muted" id="msStatus">Run a sort to time it</p>
+            </div>
+            <div class="card metric quick">
+              <span class="swatch"></span>
+              <h3>Randomized QuickSort</h3>
+              <p class="big" id="qsTime">—</p>
+              <p class="muted" id="qsStatus">Run a sort to time it</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Sorted products</h3><span class="muted" id="sortedLabel">Nothing sorted yet</span></div>
+            <div class="table-wrap"><table class="table"><thead><tr><th>Rank</th><th>ID</th><th>Price</th><th>Weight</th><th>Priority</th><th>Expected profit</th></tr></thead><tbody id="sortBody"><tr><td colspan="6" class="empty">Choose a key on the right and press Sort.</td></tr></tbody></table></div>
+            <div class="pager" data-pager="sorted"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Execution time vs input size</h3>
+              <div class="seg small" id="benchKey">
+                <button class="is-on" data-key="price">Price</button>
+                <button data-key="profit">Profit</button>
+              </div>
+            </div>
+            <div class="legend">
+              <span class="lg merge">Merge Sort</span>
+              <span class="lg quick">Randomized QuickSort</span>
+              <span class="lg builtin">Python sorted()</span>
+              <span class="lg theory">c · n log n</span>
+            </div>
+            <svg class="chart" id="benchChart" role="img" aria-label="Benchmark chart"></svg>
+            <div class="table-wrap"><table class="table compact" id="benchTable"><thead><tr><th>n</th><th>Merge (ms)</th><th>Quick (ms)</th><th>sorted() (ms)</th><th>Merge ns/(n log n)</th><th>Quick ns/(n log n)</th><th>Correct</th></tr></thead><tbody><tr><td colspan="7" class="empty">Run the benchmark to fill this table.</td></tr></tbody></table></div>
+            <div class="discussion" id="benchDiscussion"></div>
+          </div>
+        </div>
+
+        <aside class="inspector">
+          <div class="panel stone">
+            <h3>Sort inventory</h3>
+            <label class="field-label">Algorithm</label>
+            <div class="seg" id="sortAlgo">
+              <button class="is-on" data-v="both">Both</button>
+              <button data-v="merge">Merge</button>
+              <button data-v="quick">Quick</button>
+            </div>
+            <label class="field-label">Sort by</label>
+            <div class="seg" id="sortKey">
+              <button class="is-on" data-v="price">Price</button>
+              <button data-v="profit">Profit</button>
+            </div>
+            <label class="field-label">Order</label>
+            <div class="seg" id="sortOrder">
+              <button class="is-on" data-v="asc">Low → high</button>
+              <button data-v="desc">High → low</button>
+            </div>
+            <button class="btn primary block" id="sortBtn">Sort products</button>
+          </div>
+          <div class="panel">
+            <h3>Benchmark</h3>
+            <p class="hint">Times both algorithms on fresh samples of 100, 1,000, 10,000 and 100,000 products, by price and by profit. Takes a few seconds.</p>
+            <button class="btn block" id="benchBtn">Run benchmark</button>
+            <p class="hint" id="benchInfo"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================ SELECTION ============================ -->
+    <section class="view" id="view-selection">
+      <div class="section-head">
+        <h2>Selection algorithms</h2>
+        <p>Identify the k-th cheapest, median-priced, or k-th most profitable product in linear time without sorting the entire inventory.</p>
+      </div>
+
+      <div class="workspace">
+        <div class="canvas">
+          <div class="grid-3" id="selCards">
+            <div class="card sel" data-kind="cheap"><h3 id="selCheapTitle">k-th cheapest</h3><div class="sel-body"><p class="empty">Run selection to find it.</p></div></div>
+            <div class="card sel" data-kind="median"><h3>Median price</h3><div class="sel-body"><p class="empty">Run selection to find it.</p></div></div>
+            <div class="card sel" data-kind="profit"><h3 id="selProfitTitle">k-th most profitable</h3><div class="sel-body"><p class="empty">Run selection to find it.</p></div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><h3>Quickselect shrinking the search</h3><div class="seg small" id="traceKind"><button class="is-on" data-v="cheap">Cheapest</button><button data-v="median">Median</button><button data-v="profit">Profit</button></div></div>
+              <p class="muted">Active sub-array size at each round. Only one side of each partition is kept, so the work is roughly n + n/2 + n/4 + … ≈ 2n.</p>
+              <svg class="chart short" id="traceChart" role="img" aria-label="Quickselect trace"></svg>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Selection vs full sort</h3></div>
+              <p class="muted">Time to answer one ranked query (ms).</p>
+              <svg class="chart short" id="selBars" role="img" aria-label="Selection timing"></svg>
+            </div>
+          </div>
+
+          <div class="card stone prose">
+            <h3>Why selection beats sorting for one rank</h3>
+            <p>Sorting must place <em>every</em> product, so it needs Ω(n log n) comparisons. Quickselect partitions around a random pivot, then throws away the side that cannot hold the answer. The expected work is T(n) = T(n/2) + Θ(n), which sums to Θ(n). Median of medians picks its pivot deterministically and guarantees Θ(n) even in the worst case, at the price of a larger constant.</p>
+          </div>
+        </div>
+
+        <aside class="inspector">
+          <div class="panel stone">
+            <h3>Find ranked products</h3>
+            <label class="field"><span>k for cheapest</span><input type="number" id="kCheap" min="1" value="5"></label>
+            <label class="field"><span>k for most profitable</span><input type="number" id="kProfit" min="1" value="3"></label>
+            <button class="btn primary block" id="selBtn">Run selection</button>
+            <p class="hint" id="selInfo"></p>
+          </div>
+          <div class="panel">
+            <h3>Complexity</h3>
+            <ul class="ranges">
+              <li><span>Quickselect</span><span>Θ(n) expected</span></li>
+              <li><span>Worst case</span><span>Θ(n²)</span></li>
+              <li><span>Median of medians</span><span>Θ(n) worst</span></li>
+              <li><span>Full sort</span><span>Θ(n log n)</span></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================ KNAPSACK ============================ -->
+    <section class="view" id="view-knapsack">
+      <div class="section-head">
+        <h2>0/1 Knapsack optimization</h2>
+        <p>Select the subset of products that maximizes expected profit without exceeding carrying capacity W, using bottom-up dynamic programming.</p>
+      </div>
+
+      <div class="workspace">
+        <div class="canvas">
+          <!-- Dark Security-style 4-cell Bento summary bar (Legora obsidian contrast) -->
+          <div class="bento-dark">
+            <div class="bento-cell"><h3>Max profit</h3><p class="big" id="ksProfit">—</p><p class="muted" id="ksGreedy"></p></div>
+            <div class="bento-cell"><h3>Weight used</h3><p class="big" id="ksWeight">—</p><div class="meter"><span id="ksMeter"></span></div></div>
+            <div class="bento-cell"><h3>Products chosen</h3><p class="big" id="ksCount">—</p><p class="muted" id="ksOf"></p></div>
+            <div class="bento-cell"><h3>DP cells filled</h3><p class="big" id="ksCells">—</p><p class="muted" id="ksTime"></p></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>DP table</h3><span class="muted" id="ksTableNote"></span></div>
+            <p class="muted">Rows are products considered (i), columns are capacity (w). Brighter green cells hold higher profit. The traced path shows how the answer was rebuilt from DP[n][W]. Hover a cell to inspect it.</p>
+            <div class="heat-wrap">
+              <canvas id="heat"></canvas>
+              <div class="heat-tip" id="heatTip" hidden></div>
+            </div>
+            <div class="table-wrap" id="dpNumericWrap" hidden><table class="table dp" id="dpNumeric"></table></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Candidate products</h3><span class="muted">Selected ones are highlighted</span></div>
+            <div class="table-wrap"><table class="table"><thead><tr><th>i</th><th>ID</th><th>Weight wᵢ</th><th>Profit pᵢ</th><th>pᵢ / wᵢ</th><th>Taken</th></tr></thead><tbody id="ksBody"><tr><td colspan="6" class="empty">Solve to see the candidates.</td></tr></tbody></table></div>
+          </div>
+        </div>
+
+        <aside class="inspector">
+          <div class="panel stone">
+            <h3>Knapsack setup</h3>
+            <label class="field-label">Products from</label>
+            <div class="seg" id="ksSource">
+              <button class="is-on" data-v="random">New sample</button>
+              <button data-v="inventory">Inventory</button>
+            </div>
+            <label class="field range"><span>Products (n) <output id="ksNOut">12</output></span><input type="range" id="ksN" min="3" max="300" value="12"></label>
+            <label class="field range"><span>Capacity (W) <output id="ksWOut">60</output></span><input type="range" id="ksW" min="5" max="5000" value="60"></label>
+            <label class="field"><span>Seed <em>(new sample only)</em></span><input type="number" id="ksSeed" value="7" min="0"></label>
+            <button class="btn primary block" id="ksBtn">Solve knapsack</button>
+          </div>
+          <div class="panel forest prose small">
+            <h3>Formulation</h3>
+            <p>maximise Σ pᵢxᵢ subject to Σ wᵢxᵢ ≤ W, xᵢ ∈ {0, 1}</p>
+            <p>DP[i][w] = DP[i−1][w] if wᵢ &gt; w, otherwise max(DP[i−1][w], pᵢ + DP[i−1][w−wᵢ])</p>
+            <p>Time Θ(nW), space Θ(nW).</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================ REPORT ============================ -->
+    <section class="view" id="view-report">
+      <div class="section-head">
+        <h2>Technical report</h2>
+        <p>Tasks 3 and 5: recurrence derivations, complexity analysis, and experimental evaluation populated live from the Sorting benchmark.</p>
+      </div>
+
+      <div class="report-wrap">
+        <article class="card prose report">
+          <h3>1. Divide and conquer in Merge Sort</h3>
+          <p>Merge Sort splits the array at its midpoint into two halves of size ⌊n/2⌋ and ⌈n/2⌉, sorts each half recursively, then merges the two sorted halves with one linear scan. The recursion stops at sub-arrays of size 1, which are already sorted.</p>
+          <div class="formula">T(n) = 2T(n/2) + cn,  T(1) = c</div>
+          <p><strong>Recursion tree.</strong> Level j has 2ʲ sub-problems of size n/2ʲ, each costing c·n/2ʲ to merge, so every level costs cn. There are log₂n + 1 levels, giving T(n) = cn(log₂n + 1) = Θ(n log n).</p>
+          <p><strong>Master theorem.</strong> a = 2, b = 2, f(n) = Θ(n) = Θ(n^(log₂2)). This is case 2, so T(n) = Θ(n log n). The bound holds for best, average and worst inputs. Extra space is Θ(n) for the merge buffer.</p>
+
+          <h3>2. Expected time of Randomized QuickSort</h3>
+          <p>A uniformly random pivot is chosen and the array is partitioned (3-way, to handle the many duplicate values produced by randint). Two elements zᵢ &lt; zⱼ are compared only if one of them is the first pivot picked from {zᵢ … zⱼ}, which happens with probability 2/(j − i + 1). Summing over all pairs:</p>
+          <div class="formula">E[comparisons] = Σᵢ Σⱼ&gt;ᵢ 2/(j−i+1) ≤ 2n·Hₙ = O(n log n)</div>
+          <p>So the expected time is Θ(n log n) for <em>every</em> input; no specific input is bad, only unlucky pivot sequences, whose probability is tiny. The worst case is still Θ(n²). Recursing on the smaller side keeps the stack at O(log n).</p>
+
+          <h3>3. Merge Sort vs Randomized QuickSort</h3>
+          <div class="table-wrap"><table class="table compact" id="reportBench"><thead><tr><th>n</th><th>Key</th><th>Merge (ms)</th><th>Quick (ms)</th><th>Faster</th></tr></thead><tbody><tr><td colspan="5" class="empty">Run the benchmark on the Sorting page.</td></tr></tbody></table></div>
+          <ul>
+            <li>Merge Sort: guaranteed Θ(n log n), stable, but needs Θ(n) extra memory and copies every element at each level.</li>
+            <li>Randomized QuickSort: expected Θ(n log n), in place (O(log n) stack), not stable, and its 3-way partition collapses runs of equal keys, which helps a lot with integer data from a small range.</li>
+          </ul>
+
+          <h3>4. Theory vs experiment</h3>
+          <p>If the running time is Θ(n log n), the ratio time / (n log₂n) should stay roughly flat as n grows by a factor of 1,000. The column below shows that ratio in nanoseconds.</p>
+          <div class="table-wrap"><table class="table compact" id="reportRatio"><thead><tr><th>n</th><th>Merge ns/(n log n)</th><th>Quick ns/(n log n)</th></tr></thead><tbody><tr><td colspan="3" class="empty">Run the benchmark on the Sorting page.</td></tr></tbody></table></div>
+          <p id="ratioComment" class="muted"></p>
+          <p>Small inputs show higher ratios because fixed per-call overhead dominates. Python's built-in <code>sorted()</code> is far faster in absolute terms because it is Timsort written in C, but it grows at the same n log n rate.</p>
+
+          <h3>5. Selection algorithm</h3>
+          <p>Randomized Quickselect partitions around a random pivot exactly like QuickSort but recurses into only one side. Expected cost: T(n) = T(n/2) + Θ(n) ⇒ Θ(n). The median of medians variant picks a pivot guaranteed to discard at least 30% of the elements, giving T(n) ≤ T(n/5) + T(7n/10) + Θ(n) = Θ(n) in the worst case. Correctness is checked on every run by comparing with the element at the same position of a fully sorted copy.</p>
+          <p>When only one ranked element is needed, sorting does Θ(n log n) work to order elements we never look at. Selection stops as soon as the target position is fixed.</p>
+
+          <h3>6. Why dynamic programming suits 0/1 knapsack</h3>
+          <ul>
+            <li><strong>Optimal substructure.</strong> The best choice for (i, w) is built from the best choices for (i−1, w) and (i−1, w−wᵢ).</li>
+            <li><strong>Overlapping sub-problems.</strong> Plain recursion would explore 2ⁿ subsets and recompute the same (i, w) pairs many times; the table computes each one once.</li>
+            <li><strong>Greedy fails.</strong> Picking the best profit/weight ratio first is not optimal for 0/1 items. The Knapsack page shows the greedy result next to the DP optimum.</li>
+          </ul>
+          <p>Time Θ(nW) and space Θ(nW). This is pseudo-polynomial: it is polynomial in the numeric value W, not in the number of bits needed to write W.</p>
+
+          <h3>7. Limitations and improvements</h3>
+          <ul>
+            <li>Pure Python recursion and dict lookups add a large constant factor. Sorting NumPy arrays of keys, or a compiled language, would be 10–100× faster.</li>
+            <li>Merge Sort could switch to insertion sort for small sub-arrays and skip the merge when the halves are already in order.</li>
+            <li>QuickSort's Θ(n²) worst case could be ruled out with introsort (fall back to heapsort when recursion gets deep).</li>
+            <li>Knapsack memory can drop to Θ(W) with a single row updated right-to-left, at the cost of losing easy reconstruction (Hirschberg-style tricks recover it).</li>
+            <li>For very large W, use branch and bound, a profit-indexed DP, or an FPTAS that trades a small error for polynomial time.</li>
+            <li>The model handles one constraint (weight). Adding the budget as a second constraint turns it into a 2-D knapsack with Θ(n·W·B) states.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="wordmark small">ALLOCATE</span>
+    <span>Algorithm Design &amp; Analysis · Pure Python + NumPy · In-memory execution</span>
+  </footer>
+
+  <!-- Mobile bottom tab bar -->
+  <nav class="tabbar" aria-label="Sections">
+    <button class="is-active" data-view="inventory">Inventory</button>
+    <button data-view="sorting">Sort</button>
+    <button data-view="selection">Select</button>
+    <button data-view="knapsack">Knapsack</button>
+    <button data-view="report">Report</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
